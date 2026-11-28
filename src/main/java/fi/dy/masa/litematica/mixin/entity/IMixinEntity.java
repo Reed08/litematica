@@ -16,6 +16,4 @@ public interface IMixinEntity
     @Invoker("readAdditionalSaveData")
     void litematica_readCustomData(ValueInput view);
 
-    @Accessor("wasTouchingWater")
-    boolean litematica_isTouchingWater();
 }

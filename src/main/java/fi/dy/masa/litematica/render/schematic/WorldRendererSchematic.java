@@ -1368,7 +1368,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                             Fluid fluid = state.getFluidState() != null ? state.getFluidState().getType() : Fluids.EMPTY;
 
                             if ((fluid == Fluids.WATER) &&
-                                !((IMixinEntity) entityTmp).litematica_isTouchingWater())
+                                !entityTmp.isInWater())
                             {
                                 ((IEntityInvoker) entityTmp).litematica$toggleTouchingWater(true);
                             }

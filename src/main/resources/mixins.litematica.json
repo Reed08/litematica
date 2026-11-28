@@ -37,7 +37,6 @@
         "entity.MixinAbstractSignEditScreen",
         "entity.MixinClientMannequin",
         "hud.MixinDebugScreenEntryList",
-        "hud.MixinDebugScreenOverlay",
         "model.IMixinBlockModelSet",
         "model.IMixinBlockStateModelSet",
         "model.IMixinEntityModelSet",

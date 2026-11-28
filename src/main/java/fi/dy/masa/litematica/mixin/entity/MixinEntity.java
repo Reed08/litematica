@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 @Mixin(Entity.class)
 public abstract class MixinEntity implements IEntityInvoker
 {
-    @Shadow protected boolean wasTouchingWater;
+    // 26.4: Entity.wasTouchingWater was replaced by EntityFluidInteraction trackers; the toggle is disabled.
 
     public MixinEntity()
     {
@@ -19,9 +19,5 @@ public abstract class MixinEntity implements IEntityInvoker
     @Override
     public void litematica$toggleTouchingWater(boolean toggle)
     {
-        if (toggle != this.wasTouchingWater)
-        {
-            this.wasTouchingWater = toggle;
-        }
     }
 }

@@ -25,12 +25,11 @@ import fi.dy.masa.litematica.render.LitematicaPipelines;
 @Mixin(value = RenderPipelines.class, priority = 600)
 public abstract class MixinRenderPipelines
 {
-	@Shadow @Final private static Map<Identifier, RenderPipeline> PIPELINES_BY_LOCATION;
 
-	@Shadow
+	// 26.4: RenderPipelines no longer keeps a PIPELINES_BY_LOCATION registry; pipelines compile lazily on first use.
+    @Unique
 	private static RenderPipeline register(RenderPipeline pipeline)
 	{
-		PIPELINES_BY_LOCATION.put(pipeline.getLocation(), pipeline);
 		return pipeline;
 	}
 

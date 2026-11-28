@@ -57,8 +57,8 @@ public abstract class MixinLevelRenderer
                     target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Z)V",
                     shift = At.Shift.BEFORE))
     private void litematica_onPreRenderMain(GraphicsResourceAllocator resourceAllocator, boolean renderOutline,
-                                            CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor,
-                                            boolean shouldRenderSky, boolean consistentDepthRequired, CallbackInfo ci,
+                                            CameraRenderState cameraState, GpuBufferSlice terrainFog,
+                                            boolean consistentDepthRequired, CallbackInfo ci,
 											@Local(name = "terrainMatrix") Matrix4fc terrainMatrix,
                                             @Local(name = "profiler") ProfilerFiller profiler)
     {
@@ -101,7 +101,7 @@ public abstract class MixinLevelRenderer
 	}
 
 	@Inject(method = "executeOit", at = @At("HEAD"))
-	private void litematica_renderMainSection_Oit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, CallbackInfo ci)
+	private void litematica_renderMainSection_Oit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, boolean hasWaterMask, CallbackInfo ci)
 	{
 		if (this.useOIT())
 		{
