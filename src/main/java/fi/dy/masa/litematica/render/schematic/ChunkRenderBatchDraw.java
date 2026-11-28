@@ -1,5 +1,7 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import javax.annotation.Nullable;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -12,7 +14,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -24,13 +26,22 @@ import net.minecraft.util.profiling.ProfilerFiller;
 
 public record ChunkRenderBatchDraw(
 		GpuTextureView atlasTexture,
-		Map<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> drawData,
+		Map<ChunkSectionLayer, List<ChunkRenderBatchDraw.ChunkDraw>> drawData,
         boolean renderCollidingBlocks,
 		boolean renderTranslucent,
         int maxIndicesRequired,
 		GpuBufferSlice[] dynamicTransforms,
 		GpuBufferSlice chunkFixUBO)
 {
+    /**
+     * 26.4: RenderPass.Draw no longer carries its own vertex / index buffers,
+     * so each schematic chunk draw keeps them here and binds them before drawing.
+     */
+    public record ChunkDraw(GpuBuffer vertexBuffer, @Nullable GpuBuffer indexBuffer, @Nullable IndexType indexType,
+                            RenderPass.Draw<GpuBufferSlice[]> draw) {}
+
+    private static boolean loggedDrawError = false;
+
     public void draw(RenderTarget fb, final ChunkSectionLayerGroup group, final GpuSampler sampler, ProfilerFiller profiler)
     {
 //	    Litematica.LOGGER.error("ChunkRenderBatchDraw::draw({})", group.label());
@@ -47,6 +58,7 @@ public record ChunkRenderBatchDraw(
 		                                   .createCommandEncoder()
 		                                   .createRenderPass(
 				                                   () -> "litematica:schematic_chunk/" + group.label(),
+				                                   RenderPassLayouts.COLOR_DEPTH,
 				                                   fb.getColorTextureView(),
 				                                   Optional.empty(),
 				                                   fb.getDepthTextureView(),
@@ -66,7 +78,7 @@ public record ChunkRenderBatchDraw(
 
 			for (ChunkSectionLayer layer : layers)
 			{
-				List<RenderPass.Draw<GpuBufferSlice[]>> draws = this.drawData().get(layer);
+				List<ChunkDraw> draws = this.drawData().get(layer);
 
 				profiler.popPush("draw_group_" + layer.label());
 				if (!draws.isEmpty())
@@ -100,12 +112,34 @@ public record ChunkRenderBatchDraw(
 						}
 					}
 
-					pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
-					pass.drawMultipleIndexed(draws, defaultIBO, indexType, List.of("DynamicTransforms"), this.dynamicTransforms());
+					pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+
+					for (ChunkDraw chunkDraw : draws)
+					{
+						pass.setVertexBuffer(0, chunkDraw.vertexBuffer().slice());
+
+						if (chunkDraw.indexBuffer() != null)
+						{
+							pass.setIndexBuffer(chunkDraw.indexBuffer(), chunkDraw.indexType());
+						}
+						else if (defaultIBO != null)
+						{
+							pass.setIndexBuffer(defaultIBO, indexType);
+						}
+
+						pass.drawMultipleIndexed(List.of(chunkDraw.draw()), List.of("DynamicTransforms"), this.dynamicTransforms());
+					}
 				}
 			}
 		}
-		catch (Exception ignored) { }
+		catch (Exception err)
+		{
+			if (!loggedDrawError)
+			{
+				loggedDrawError = true;
+				fi.dy.masa.litematica.Litematica.LOGGER.error("ChunkRenderBatchDraw: exception drawing schematic chunks", err);
+			}
+		}
 
         profiler.pop();
     }

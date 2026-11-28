@@ -1,5 +1,7 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import fi.dy.masa.malilib.render.MeshSortUtils;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
@@ -426,7 +428,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //                        builder.putBlockBakedQuad(bx, by, bz, quad, inst);
 //                    }
 
-					builder.putBlockBakedQuad(bx, by, bz, quad, inst);
+					putBlockBakedQuad(builder, bx, by, bz, quad, inst);
 				};
 				VisGraph visGraph = new VisGraph();
 				BlockModelRendererSchematic blockRenderer = new BlockModelRendererSchematic();
@@ -587,7 +589,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			{
 				this.getProfiler().popPush("render_build_fluids");
 				int offsetY = ((pos.getY() >> 4) << 4) - this.position.getY();
-				FluidRenderer.Output fluidOutput = fluidLayer ->
+				FluidModelRendererSchematic.Output fluidOutput = fluidLayer ->
 				{
 					BufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
 
@@ -1373,7 +1375,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 				if (!chunkMeshData.hasTransparentSortingDataForBlockLayer(layer))
 				{
-					sortingData = meshData.sortQuads(allocator, sorter);
+					sortingData = MeshSortUtils.sortQuads(meshData, DefaultVertexFormat.BLOCK, allocator, sorter);
 
 					if (sortingData == null)
 					{
@@ -1437,7 +1439,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
                 if (!chunkMeshData.hasTransparentSortingDataForOverlay(type))
                 {
-                    sortingData = meshData.sortQuads(allocator, sorter);
+                    sortingData = MeshSortUtils.sortQuads(meshData, type.vertexFormat(), allocator, sorter);
 
                     if (sortingData == null)
                     {
@@ -1637,4 +1639,28 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	{
 		this.deleteGlResources();
 	}
+
+    /**
+     * 26.4: VertexConsumer#putBlockBakedQuad() was removed (vanilla terrain now uses SectionBufferBuilder).
+     * This is the 26.3 implementation, adapted to the split tint color + per-vertex brightness in QuadInstance.
+     */
+    private static void putBlockBakedQuad(com.mojang.blaze3d.vertex.VertexConsumer builder, float x, float y, float z,
+                                          net.minecraft.client.resources.model.geometry.BakedQuad quad,
+                                          com.mojang.blaze3d.vertex.QuadInstance instance)
+    {
+        org.joml.Vector3fc normal = quad.direction().getUnitVec3f();
+        int lightEmission = quad.materialInfo().lightEmission();
+        int tint = instance.getColor();
+
+        for (int vertex = 0; vertex < 4; vertex++)
+        {
+            org.joml.Vector3fc pos = quad.position(vertex);
+            long packedUv = quad.packedUV(vertex);
+            int vertexColor = net.minecraft.util.ARGB.scaleRGB(tint, instance.getBrightness(vertex));
+            int light = instance.getLightCoordsWithEmission(vertex, lightEmission);
+            float u = net.minecraft.client.model.geom.builders.UVPair.unpackU(packedUv);
+            float v = net.minecraft.client.model.geom.builders.UVPair.unpackV(packedUv);
+            builder.addVertex(pos.x() + x, pos.y() + y, pos.z() + z, vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
+        }
+    }
 }

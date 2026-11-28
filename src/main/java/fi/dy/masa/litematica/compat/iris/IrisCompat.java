@@ -53,21 +53,12 @@ public class IrisCompat
 	{
 		if (hasIris())
 		{
-			Litematica.LOGGER.info("Assigning Litematica Pipelines to Iris Programs:");
+			// 26.4-snapshot-10 port: no Iris build exists for this snapshot, and the 26.3 Iris API
+			// references the removed com.mojang.renderpearl.api.pipeline.RenderPipeline class.
+			Litematica.LOGGER.warn("Iris pipeline assignment is disabled in the 26.4-snapshot-10 port");
 
-			// LEGACY_TERRAIN
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_SOLID_TERRAIN, IrisProgram.TERRAIN_SOLID);
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_WIREFRAME, IrisProgram.LINES);
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN, IrisProgram.TERRAIN_CUTOUT);
 
-			// LEGACY_TERRAIN_OFFSET
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_SOLID_TERRAIN_OFFSET, IrisProgram.TERRAIN_SOLID);
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_WIREFRAME_OFFSET, IrisProgram.LINES);
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN_OFFSET, IrisProgram.TERRAIN_CUTOUT);
 
-			// LEGACY_TERRAIN_TRANSLUCENT
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT, IrisProgram.TRANSLUCENT);
-			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT_OFFSET, IrisProgram.TRANSLUCENT);
 		}
 	}
 }

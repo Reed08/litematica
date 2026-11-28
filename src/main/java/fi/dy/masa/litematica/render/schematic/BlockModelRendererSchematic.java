@@ -77,6 +77,7 @@ public class BlockModelRendererSchematic
 	protected void resetQuadLight()
 	{
 		this.quadInst.setColor(0xFFFFFFFF);
+		this.quadInst.setBrightness((short) 255);
 	}
 
 	public void reloadLightmap()
@@ -125,7 +126,8 @@ public class BlockModelRendererSchematic
 			{
 				CrashReport crashreport = CrashReport.forThrowable(throwable, "Tesselating block model");
 				CrashReportCategory crashreportcategory = crashreport.addCategory("Block model being tesselated");
-				CrashReportCategory.populateBlockDetails(crashreportcategory, worldIn, posIn, stateIn);
+				crashreportcategory.setDetail("Block", stateIn::toString); // 26.4: populateBlockDetails() was removed
+				crashreportcategory.setDetail("Block location", posIn::toShortString);
 				crashreportcategory.setDetail("Using AO", ao);
 				throw new ReportedException(crashreport);
 			}
@@ -287,16 +289,9 @@ public class BlockModelRendererSchematic
 	                            final Vec3f v3, final IBlockOutputSchematic out)
     {
 		int tint = bakedQuad.materialInfo().tintIndex();
-
-	    if (tint != -1)
-	    {
-		    int tintColor = this.tintCache.get(world, state, pos, tint);
-
-			if (tintColor != -1)
-			{
-				this.quadInst.multiplyColor(tintColor);
-			}
-	    }
+		// 26.4: QuadInstance now holds a single tint color (brightness is separate), so always reset it per quad.
+		int tintColor = tint != -1 ? this.tintCache.get(world, state, pos, tint) : -1;
+		this.quadInst.setColor(tintColor);
 
 	    out.put(v3.x(), v3.y(), v3.z(), bakedQuad, this.quadInst);
     }

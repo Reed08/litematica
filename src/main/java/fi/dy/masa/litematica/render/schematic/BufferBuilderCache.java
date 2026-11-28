@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
 
@@ -34,7 +35,7 @@ public class BufferBuilderCache implements AutoCloseable
 
     protected BufferBuilder getBuilder(ChunkSectionLayer layer, @Nonnull ByteBufferBuilder alloc)
     {
-        return this.blockBufferBuilders.computeIfAbsent(layer, (key) -> new BufferBuilder(alloc, PrimitiveTopology.QUADS, layer.vertexFormat()));
+        return this.blockBufferBuilders.computeIfAbsent(layer, (key) -> new BufferBuilder(alloc, PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK));
     }
 
     protected BufferBuilder getBuilder(OverlayRenderType type, @Nonnull ByteBufferBuilder alloc)

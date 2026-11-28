@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.schematic.conversion;
 
+import fi.dy.masa.malilib.util.MathUtils;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -300,7 +301,7 @@ public class SchematicConversionFixers
         {
             state = state
                         .setValue(NoteBlock.POWERED, tag.getBooleanOrDefault("powered", false))
-                        .setValue(NoteBlock.NOTE, Mth.clamp(tag.getByteOrDefault("note", (byte) 0), 0, 24))
+                        .setValue(NoteBlock.NOTE, MathUtils.clamp(tag.getByteOrDefault("note", (byte) 0), 0, 24))
                         .setValue(NoteBlock.INSTRUMENT, reader.getBlockState(pos.below()).instrument());
         }
 
@@ -397,7 +398,7 @@ public class SchematicConversionFixers
 
         if (tag != null && tag.contains("SkullType", Constants.NBT.TAG_BYTE))
         {
-            int id = Mth.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
+            int id = MathUtils.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
 
             SkullBlock.Type typeOrig = ((AbstractSkullBlock) state.getBlock()).getType();
             // SkullBlock.Type enum has a different order now ;_; >_> <_< these are 1.12.2 ids
@@ -426,7 +427,7 @@ public class SchematicConversionFixers
                 };
             }
 
-            state = state.setValue(BannerBlock.ROTATION, Mth.clamp(tag.getByteOrDefault("Rot", (byte) 0), 0, 15));
+            state = state.setValue(BannerBlock.ROTATION, MathUtils.clamp(tag.getByteOrDefault("Rot", (byte) 0), 0, 15));
         }
 
         return state;
@@ -438,7 +439,7 @@ public class SchematicConversionFixers
 
         if (tag != null && tag.contains("SkullType", Constants.NBT.TAG_BYTE))
         {
-            int id = Mth.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
+            int id = MathUtils.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
 
             SkullBlock.Type typeOrig = ((AbstractSkullBlock) state.getBlock()).getType();
             // SkullBlock.Type enum has a different order now ;_; >_> <_< these are 1.12.2 ids

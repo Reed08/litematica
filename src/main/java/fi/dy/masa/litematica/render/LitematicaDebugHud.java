@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.render;
 
+import net.minecraft.client.gui.components.debug.DebugGroup;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -28,6 +29,8 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 
 public class LitematicaDebugHud implements DebugScreenEntry
 {
+	// 26.4: debug lines are grouped by DebugGroup instead of an Identifier.
+	private static final DebugGroup DEBUG_GROUP = DebugGroup.Builder.titled("Litematica").build();
 	public static final Identifier LITEMATICA_DEBUG = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "litematica_renderer");
 	public static final Identifier SECTION_ID = Identifier.withDefaultNamespace(Reference.MOD_ID);
 	public static final LitematicaDebugHud INSTANCE = new LitematicaDebugHud();
@@ -85,7 +88,7 @@ public class LitematicaDebugHud implements DebugScreenEntry
 
 		if (!list.isEmpty())
 		{
-			lines.addToGroup(SECTION_ID, list);
+			lines.addToGroup(DEBUG_GROUP, list);
 		}
 	}
 

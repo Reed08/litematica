@@ -25,9 +25,9 @@ public abstract class MixinClientLevel extends Level
                              ResourceKey<Level> registryRef,
                              RegistryAccess manager,
                              Holder<DimensionType> dimension,
-                             boolean isClient, boolean debugWorld, long seed, int maxChainedNeighborUpdates)
+                             boolean isClient, int maxChainedNeighborUpdates)
     {
-        super(properties, registryRef, manager, dimension, isClient, debugWorld, seed, maxChainedNeighborUpdates);
+        super(properties, registryRef, manager, dimension, isClient, maxChainedNeighborUpdates);
     }
 
     @Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))

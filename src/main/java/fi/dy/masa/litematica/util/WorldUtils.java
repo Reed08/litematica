@@ -464,6 +464,7 @@ public class WorldUtils
         TemporaryWorldHolder holder = TemporaryWorldManager.INSTANCE.getTemporaryWorld("litematic_to_structure", BlockPos.ZERO, size);
         litematicaSchematic.placeToWorld(holder.world(), schematicPlacement, false);         // TODO FIXME
 
+        // 26.4: the constructor and fillFromWorld() are now private (opened via the access widener).
         StructureTemplate template = new StructureTemplate();
         template.fillFromWorld(holder.world(), BlockPos.ZERO, size, ignoreEntities == false, List.of(Blocks.STRUCTURE_VOID));
 

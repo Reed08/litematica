@@ -1,12 +1,14 @@
 package fi.dy.masa.litematica.gui.widgets;
 
+import net.minecraft.client.gui.GuiPipeline;
 import java.nio.file.Path;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import fi.dy.masa.malilib.render.GuiContext;
@@ -36,7 +38,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
     protected final Map<Path, SchematicMetadata> cachedMetadata = new HashMap<>();
     protected final Map<Path, SchematicSchema> cachedVersion = new HashMap<>();
-    protected final Map<Path, Pair<Identifier, DynamicTexture>> cachedPreviewImages = new HashMap<>();
+    protected final Map<Path, Pair<Identifier, TextureResources>> cachedPreviewImages = new HashMap<>();
     protected final Map<Path, MaterialListPreview> cachedMatsMetadata = new HashMap<>();
     protected final GuiSchematicBrowserBase parent;
     protected final int infoWidth;
@@ -245,14 +247,14 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
             */
             //y += 12;
 
-            Pair<Identifier, DynamicTexture> pair = this.cachedPreviewImages.get(entry.getFullPath());
+            Pair<Identifier, TextureResources> pair = this.cachedPreviewImages.get(entry.getFullPath());
 
-            if (pair != null && pair.getRight().getPixels() != null)
+            if (pair != null && !pair.getRight().textureView().isClosed())
             {
                 //y += 14;
                 y += 12;
 
-                int iconSize = pair.getRight().getPixels().getWidth();
+                int iconSize = pair.getRight().textureView().getWidth(0);
                 boolean needsScaling = height < this.infoHeight;
 
                 if (needsScaling)
@@ -262,7 +264,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
                 RenderUtils.drawOutlinedBox(ctx, x + 4, y, iconSize, iconSize, 0xA0000000, COLOR_HORIZONTAL_BAR);
 
-                ctx.blit(RenderPipelines.GUI_TEXTURED, pair.getLeft(), x + 4, y, 0.0F, 0.0F, iconSize, iconSize, iconSize, iconSize);
+                ctx.blit(GuiPipeline.TEXTURED, pair.getLeft(), x + 4, y, 0.0F, 0.0F, iconSize, iconSize, iconSize, iconSize);
             }
         }
         else        // Material List Info Panel
@@ -381,9 +383,10 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
     private void clearPreviewImages()
     {
-        for (Pair<Identifier, DynamicTexture> pair : this.cachedPreviewImages.values())
+        for (Pair<Identifier, TextureResources> pair : this.cachedPreviewImages.values())
         {
             this.mc.getTextureManager().release(pair.getLeft());
+            pair.getRight().close();
         }
     }
 
@@ -401,8 +404,6 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
                 {
                     NativeImage image = new NativeImage(size, size, false);
                     Identifier rl = Identifier.fromNamespaceAndPath(Reference.MOD_ID, DigestUtils.sha1Hex(file.toAbsolutePath().toString()));
-                    DynamicTexture tex = new DynamicTexture(rl::toString, image);
-                    this.mc.getTextureManager().register(rl, tex);
 
                     for (int y = 0, i = 0; y < size; ++y)
                     {
@@ -415,7 +416,10 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
                         }
                     }
 
-                    tex.upload();
+                    // 26.4: DynamicTexture was removed; upload the finished image and register it as an external texture.
+                    TextureResources tex = TextureResources.from2dImage(rl::toString, image);
+                    image.close();
+                    this.mc.getTextureManager().registerProvider(rl, new ExternalTextureProvider(tex));
 
                     this.cachedPreviewImages.put(file, Pair.of(rl, tex));
                 }

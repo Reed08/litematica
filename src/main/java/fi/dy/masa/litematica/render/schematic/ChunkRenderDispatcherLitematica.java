@@ -1,5 +1,7 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import fi.dy.masa.malilib.render.MeshSortUtils;
 import java.util.Queue;
 import java.util.concurrent.PriorityBlockingQueue;
 import com.google.common.collect.Queues;
@@ -359,7 +361,7 @@ public class ChunkRenderDispatcherLitematica
 
             if (sorting == null)
             {
-                sorting = meshData.sortQuads(allocator, sorter);
+                sorting = MeshSortUtils.sortQuads(meshData, DefaultVertexFormat.BLOCK, allocator, sorter);
 
                 if (sorting == null)
                 {
@@ -426,7 +428,7 @@ public class ChunkRenderDispatcherLitematica
 
             if (sorting == null)
             {
-                sorting = meshData.sortQuads(allocator, sorter);
+                sorting = MeshSortUtils.sortQuads(meshData, type.vertexFormat(), allocator, sorter);
 
                 if (sorting == null)
                 {

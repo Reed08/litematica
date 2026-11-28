@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import org.jspecify.annotations.NonNull;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -27,6 +28,12 @@ import fi.dy.masa.litematica.data.DataManager;
 
 public class FluidModelRendererSchematic extends FluidRenderer
 {
+	/** Equivalent of the 26.3 {@code FluidRenderer.Output}, which handed out a per-layer vertex builder. */
+	public interface Output
+	{
+		VertexConsumer getBuilder(ChunkSectionLayer layer);
+	}
+
 	private float offsetY;
 
 	public FluidModelRendererSchematic(FluidStateModelSet fluidModels)
@@ -57,9 +64,9 @@ public class FluidModelRendererSchematic extends FluidRenderer
 				 !isFaceOccludedByNeighbor(Direction.DOWN, 0.8888889F, blockStateDown));
 	}
 
-	@Override
+	// 26.4: vanilla FluidRenderer.Output now receives baked quads; Litematica keeps writing vertices directly.
 	public void tesselate(final BlockAndTintGetter level, final BlockPos pos,
-	                      final FluidRenderer.@NonNull Output output,
+	                      final FluidModelRendererSchematic.@NonNull Output output,
 	                      final @NonNull BlockState blockState, final @NonNull FluidState fluidState)
 	{
 		BlockState blockStateDown = level.getBlockState(pos.relative(Direction.DOWN));

@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.util;
 
+import fi.dy.masa.malilib.util.MathUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -1026,9 +1027,9 @@ public class SchematicUtils
         return boxMinRel;
         */
 
-        return new BlockPos(Mth.clamp(startX, 0, size.getX() - 1),
-                            Mth.clamp(startY, 0, size.getY() - 1),
-                            Mth.clamp(startZ, 0, size.getZ() - 1));
+        return new BlockPos(MathUtils.clamp(startX, 0, size.getX() - 1),
+                            MathUtils.clamp(startY, 0, size.getY() - 1),
+                            MathUtils.clamp(startZ, 0, size.getZ() - 1));
     }
 
     @Nullable

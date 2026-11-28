@@ -91,7 +91,7 @@ public class WorldSchematic extends Level
                           Holder<DimensionType> dimension,
                           @Nullable IWorldSchematicRenderer worldRenderer)
     {
-        super(properties, REGISTRY_KEY, !registryManager.equals(RegistryAccess.EMPTY) ? registryManager : SchematicWorldHandler.INSTANCE.getRegistryManager(), dimension, true, false, 0L, 0);
+        super(properties, REGISTRY_KEY, !registryManager.equals(RegistryAccess.EMPTY) ? registryManager : SchematicWorldHandler.INSTANCE.getRegistryManager(), dimension, true, 0);
 
         this.mc = Minecraft.getInstance();
 
@@ -212,7 +212,7 @@ public class WorldSchematic extends Level
     }
 
     @Override
-    public @Nonnull Holder<Biome> getUncachedNoiseBiome(int biomeX, int biomeY, int biomeZ)
+    public @Nonnull Holder<Biome> getUncachedBiome(int biomeX, int biomeY, int biomeZ)
     {
         return this.biome;
     }
@@ -793,7 +793,6 @@ public class WorldSchematic extends Level
         }
     }
 
-    @Override
     public @Nonnull String gatherChunkSourceStats()
     {
         // +"/"+ this.entityMap.size()

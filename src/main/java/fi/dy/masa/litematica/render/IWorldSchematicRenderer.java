@@ -100,7 +100,7 @@ public interface IWorldSchematicRenderer
 
 	boolean renderBlock(BlockModelRendererSchematic renderer, BlockAndTintGetter world, BlockState state, BlockPos pos, Vec3 offset, IBlockOutputSchematic output);
 
-	boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, FluidRenderer.Output output, final float offsetY);
+	boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, FluidModelRendererSchematic.Output output, final float offsetY);
 
 	void drawBlockLayerGroup(RenderTarget fb, ChunkSectionLayerGroup group);
 

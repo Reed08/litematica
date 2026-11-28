@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import java.lang.Math;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,7 +18,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
@@ -672,7 +673,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         profiler.push("layer_multi_phase");
 
 	    List<DynamicGpuData.Transform> transformValues = new ArrayList<>();
-        Map<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> renderMap = Util.makeEnumMap(ChunkSectionLayer.class, l -> new ReferenceArrayList<>());
+        Map<ChunkSectionLayer, List<ChunkRenderBatchDraw.ChunkDraw>> renderMap = Util.makeEnumMap(ChunkSectionLayer.class, l -> new ReferenceArrayList<>());
 
 //        for (ChunkSectionLayer layer : ChunkSectionLayer.values())
 //        {
@@ -689,7 +690,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         boolean renderAsTranslucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
         boolean renderCollidingBlocks = Configs.Visuals.RENDER_COLLIDING_SCHEMATIC_BLOCKS.getBooleanValue();
         @SuppressWarnings("deprecation")
-        GpuTextureView blockAtlas = this.mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
+        GpuTextureView blockAtlas = this.mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
 		int atlasWidth = blockAtlas.getWidth(0);        // todo 4096
 	    int atlasHeight = blockAtlas.getHeight(0);      // todo 2048
         Vector4fc colorMod = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -754,7 +755,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                         indexType = buffers.getIndexType();
                     }
 
-                    List<RenderPass.Draw<GpuBufferSlice[]>> dest = renderMap.get(layer);
+                    List<ChunkRenderBatchDraw.ChunkDraw> dest = renderMap.get(layer);
                     int pos = transformValues.size();
 //                    VertexFormat vf = layer.pipeline(false).getVertexFormatBinding(0);
                     Vector3fc offset = new Vector3f((float) (chunkOrigin.getX() - cameraX), (float) (chunkOrigin.getY() - cameraY), (float) (chunkOrigin.getZ() - cameraZ));
@@ -762,16 +763,15 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                     transformValues.add(new DynamicGpuData.Transform(matrix4fc, colorMod, offset, texMatrix));
 
                     dest.add(
-                            new RenderPass.Draw<>(
-                                     0,
-                                     buffers.getVertexBuffer(),
-                                     indexBuffer, indexType,
-                                     0,
-                                     buffers.getIndexCount(),
-                                     0,
-                                     (slices, uploader) ->
-                                             uploader.setUniform("DynamicTransforms", ((GpuBufferSlice[]) slices)[pos])
-                             ));
+                            new ChunkRenderBatchDraw.ChunkDraw(
+                                    buffers.getVertexBuffer(), indexBuffer, indexType,
+                                    new RenderPass.Draw<>(
+                                            0,
+                                            buffers.getIndexCount(),
+                                            0,
+                                            (slices, uploader) ->
+                                                    uploader.setUniform("DynamicTransforms", ((GpuBufferSlice[]) slices)[pos])
+                                    )));
 
                     startedDrawing = true;
                     ++count;
@@ -1072,7 +1072,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, FluidRenderer.Output output, final float offsetY)
+    public boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, FluidModelRendererSchematic.Output output, final float offsetY)
     {
         try
         {
@@ -1158,10 +1158,11 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             try (RenderPass pass = RenderSystem.getDevice()
                                                .createCommandEncoder()
                                                .createRenderPass(() -> "litematica:drawInternal/schematic_overlay",
+                                                                 texture2 != null ? RenderPassLayouts.COLOR_DEPTH : RenderPassLayouts.COLOR_ONLY,
                                                                  texture1, Optional.empty(),
                                                                  texture2, OptionalDouble.empty()))
             {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", gpuSlice);
                 pass.setVertexBuffer(0, buffers.getVertexBuffer().slice());
@@ -1366,7 +1367,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                             BlockState state = this.world.getBlockState(entityTmp.blockPosition());
                             Fluid fluid = state.getFluidState() != null ? state.getFluidState().getType() : Fluids.EMPTY;
 
-                            if ((fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER) &&
+                            if ((fluid == Fluids.WATER) &&
                                 !((IMixinEntity) entityTmp).litematica_isTouchingWater())
                             {
                                 ((IEntityInvoker) entityTmp).litematica$toggleTouchingWater(true);

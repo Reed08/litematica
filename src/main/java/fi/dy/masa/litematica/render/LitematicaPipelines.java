@@ -3,7 +3,7 @@ package fi.dy.masa.litematica.render;
 import org.jetbrains.annotations.ApiStatus;
 
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 
 @ApiStatus.Internal
 public class LitematicaPipelines
